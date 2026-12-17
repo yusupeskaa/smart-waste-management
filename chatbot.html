@@ -1,0 +1,1133 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WasteBot AI | Smart Waste Management</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #07130f;
+    --panel: #0d2018;
+    --green: #39d98a;
+    --green-light: #8affc1;
+    --gold: #d9b879;
+    --text: #edf8f0;
+    --muted: #8da99a;
+    --border: rgba(148, 207, 169, .13);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 650px;
+    height: 650px;
+    top: -280px;
+    right: -150px;
+    background: rgba(35, 192, 111, .12);
+    filter: blur(110px);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    bottom: -280px;
+    left: 15%;
+    background: rgba(183, 144, 78, .07);
+    filter: blur(100px);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.chat-layout {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: rgba(7, 21, 15, .94);
+    border-right: 1px solid var(--border);
+    padding: 28px 17px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.6px;
+}
+
+.brand-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #39d98a, #14794b);
+    color: #062416;
+    border-radius: 12px;
+    font-size: 21px;
+    box-shadow: 0 5px 20px rgba(57, 217, 138, .2);
+}
+
+.brand-subtitle {
+    font-size: 10px;
+    color: var(--muted);
+    margin: 10px 0 40px 50px;
+    letter-spacing: .5px;
+}
+
+.menu-title {
+    color: #638575;
+    font-size: 10px;
+    letter-spacing: 1.7px;
+    font-weight: 700;
+    margin: 24px 12px 13px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #a4bbae;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 11px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    transition: .25s;
+}
+
+.sidebar a:hover {
+    background: rgba(57, 217, 138, .08);
+    color: white;
+    transform: translateX(3px);
+}
+
+.sidebar a.active {
+    background: linear-gradient(100deg, rgba(57,217,138,.18), rgba(57,217,138,.04));
+    color: var(--green-light);
+    border: 1px solid rgba(57,217,138,.15);
+    box-shadow: inset 3px 0 var(--green);
+}
+
+.sidebar a span {
+    font-size: 17px;
+}
+
+/* MAIN */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.topbar h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 25px;
+    letter-spacing: -.8px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.online-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    background: rgba(57,217,138,.07);
+    border: 1px solid rgba(57,217,138,.2);
+    color: var(--green-light);
+    border-radius: 30px;
+    font-size: 11px;
+}
+
+.online-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--green);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .4; }
+}
+
+/* CHAT PANEL */
+
+.chat-container {
+    height: calc(100vh - 130px);
+    min-height: 550px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(12, 30, 21, .85);
+    box-shadow: 0 20px 65px rgba(0,0,0,.25);
+    backdrop-filter: blur(20px);
+}
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 23px;
+    background: rgba(17, 43, 29, .8);
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #3cdd8b, #176b45);
+    color: #052315;
+    font-size: 22px;
+    box-shadow: 0 5px 20px rgba(57,217,138,.15);
+}
+
+.chat-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+}
+
+.chat-header p {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.ai-label {
+    color: var(--gold);
+    font-size: 10px;
+    border: 1px solid rgba(217,184,121,.3);
+    background: rgba(217,184,121,.07);
+    padding: 7px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+}
+
+/* CHAT BODY */
+
+#chat-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 25px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(39,132,79,.11), transparent 55%);
+}
+
+#chat-box::-webkit-scrollbar {
+    width: 5px;
+}
+
+#chat-box::-webkit-scrollbar-thumb {
+    background: #284b38;
+    border-radius: 10px;
+}
+
+/* ROBOT */
+
+.welcome-message {
+    text-align: center;
+    padding: 10px 15px 25px;
+}
+
+.robot-scene {
+    position: relative;
+    width: 250px;
+    height: 220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.robot-aura {
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    background: rgba(43, 221, 132, .2);
+    filter: blur(55px);
+    border-radius: 50%;
+    animation: aura 3s ease-in-out infinite alternate;
+}
+
+.robot-ring {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border: 1px solid rgba(82,220,147,.17);
+    border-radius: 50%;
+    animation: rotate 15s linear infinite;
+}
+
+.robot-ring::before,
+.robot-ring::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 15px var(--gold);
+}
+
+.robot-ring::before {
+    top: 28px;
+    left: 30px;
+}
+
+.robot-ring::after {
+    bottom: 25px;
+    right: 20px;
+    background: var(--green);
+    box-shadow: 0 0 15px var(--green);
+}
+
+.robot {
+    position: relative;
+    width: 130px;
+    height: 165px;
+    z-index: 2;
+    animation: float 3.2s ease-in-out infinite;
+}
+
+.robot-antenna {
+    position: absolute;
+    top: 0;
+    left: 62px;
+    height: 27px;
+    width: 6px;
+    border-radius: 8px;
+    background: #58dc98;
+}
+
+.robot-antenna::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    left: -4px;
+    top: -9px;
+    background: #8affc1;
+    border-radius: 50%;
+    box-shadow: 0 0 18px #39d98a;
+    animation: antenna 1.4s infinite alternate;
+}
+
+.robot-head {
+    position: absolute;
+    top: 23px;
+    left: 10px;
+    width: 110px;
+    height: 82px;
+    border: 3px solid #70e5a5;
+    border-radius: 29px;
+    background: linear-gradient(145deg, #e5fff0, #91cfa9);
+    box-shadow: 0 0 30px rgba(57,217,138,.25),
+                inset 0 0 15px rgba(255,255,255,.8);
+    z-index: 3;
+}
+
+.robot-face {
+    position: absolute;
+    inset: 10px;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #09291c, #123c29);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 21px;
+}
+
+.robot-eye {
+    width: 12px;
+    height: 17px;
+    background: #76ffb0;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #39d98a;
+    animation: blink 4s infinite;
+}
+
+.robot-mouth {
+    position: absolute;
+    bottom: 8px;
+    width: 17px;
+    height: 4px;
+    border-radius: 5px;
+    background: #76ffb0;
+}
+
+.robot-ear {
+    position: absolute;
+    top: 53px;
+    width: 12px;
+    height: 27px;
+    background: #49bd7b;
+    border-radius: 6px;
+}
+
+.robot-ear.left { left: 0; }
+.robot-ear.right { right: 0; }
+
+.robot-body {
+    position: absolute;
+    top: 105px;
+    left: 30px;
+    width: 70px;
+    height: 48px;
+    border: 3px solid #64d998;
+    border-radius: 16px 16px 22px 22px;
+    background: linear-gradient(145deg, #e5fff0, #83c79c);
+    box-shadow: 0 0 20px rgba(57,217,138,.15);
+}
+
+.robot-body::after {
+    content: "✦";
+    position: absolute;
+    top: 9px;
+    left: 24px;
+    color: #16814c;
+    font-size: 16px;
+}
+
+.robot-arm {
+    position: absolute;
+    top: 111px;
+    width: 17px;
+    height: 39px;
+    border: 3px solid #69d69a;
+    background: #c6f2d5;
+    border-radius: 12px;
+}
+
+.robot-arm.left {
+    left: 13px;
+    transform: rotate(20deg);
+}
+
+.robot-arm.right {
+    right: 13px;
+    transform-origin: top center;
+    animation: wave 1.5s ease-in-out infinite;
+}
+
+.robot-shadow {
+    position: absolute;
+    bottom: 10px;
+    width: 90px;
+    height: 12px;
+    background: rgba(57,217,138,.2);
+    filter: blur(9px);
+    border-radius: 50%;
+    animation: shadow 3.2s infinite;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-13px); }
+}
+
+@keyframes wave {
+    0%,100% { transform: rotate(-15deg); }
+    50% { transform: rotate(-65deg); }
+}
+
+@keyframes blink {
+    0%, 43%, 47%, 100% { transform: scaleY(1); }
+    45% { transform: scaleY(.1); }
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes aura {
+    to { opacity: .55; transform: scale(1.2); }
+}
+
+@keyframes antenna {
+    to { opacity: .5; }
+}
+
+@keyframes shadow {
+    50% { transform: scale(.7); opacity: .4; }
+}
+
+/* WELCOME TEXT */
+
+.welcome-message h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 23px;
+    color: #f0fff4;
+    margin-top: 5px;
+}
+
+.welcome-message h3 span {
+    color: var(--green-light);
+}
+
+.welcome-message p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 450px;
+    margin: 10px auto 0;
+}
+
+/* SUGGESTIONS */
+
+.suggestions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 670px;
+    margin: 24px auto 0;
+}
+
+.swm-suggestion {
+    border: 1px solid rgba(117,194,145,.2);
+    background: rgba(30,73,48,.35);
+    color: #bce7ca;
+    padding: 11px 15px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: .25s;
+}
+
+.swm-suggestion:hover {
+    background: rgba(57,217,138,.13);
+    border-color: var(--green);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* MESSAGES */
+
+.swm-message-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 19px;
+}
+
+.swm-message-row.user {
+    flex-direction: row-reverse;
+}
+
+.swm-avatar {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(57,217,138,.18);
+    background: #143a28;
+    border-radius: 12px;
+}
+
+.swm-message {
+    max-width: 78%;
+    padding: 13px 17px;
+    border-radius: 14px;
+    background: #142d20;
+    border: 1px solid rgba(120,180,140,.12);
+    color: #d7eadc;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.swm-message-row.user .swm-message {
+    background: linear-gradient(130deg, #176b43, #208c56);
+    color: white;
+    border: 1px solid rgba(105,238,157,.2);
+    border-radius: 14px 14px 3px 14px;
+}
+
+.swm-message-row.bot .swm-message {
+    border-radius: 14px 14px 14px 3px;
+}
+
+/* TYPING */
+
+.swm-typing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+}
+
+.swm-typing span {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: typing 1s infinite;
+}
+
+.swm-typing span:nth-child(2) { animation-delay: .15s; }
+.swm-typing span:nth-child(3) { animation-delay: .3s; }
+
+@keyframes typing {
+    0%,60%,100% { transform: translateY(0); opacity: .4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* INPUT */
+
+.chat-input-area {
+    padding: 17px 22px;
+    border-top: 1px solid var(--border);
+    background: rgba(10,27,18,.96);
+}
+
+#chat-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+}
+
+#user-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(135,190,150,.17);
+    background: #10251a;
+    color: white;
+    padding: 15px 19px;
+    border-radius: 30px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+#user-input::placeholder {
+    color: #718c7b;
+}
+
+#user-input:focus {
+    border-color: #39d98a;
+    box-shadow: 0 0 0 3px rgba(57,217,138,.08);
+}
+
+#send-button {
+    border: 1px solid rgba(113,255,171,.25);
+    background: linear-gradient(130deg, #39d98a, #1b9859);
+    color: #052415;
+    font-weight: 800;
+    padding: 14px 23px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#send-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(57,217,138,.2);
+}
+
+#send-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.input-note {
+    text-align: center;
+    color: #668273;
+    font-size: 10px;
+    margin-top: 10px;
+    letter-spacing: .5px;
+}
+
+/* MOBILE */
+
+@media(max-width: 750px) {
+    .chat-layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .brand-subtitle,
+    .menu-title {
+        display: none;
+    }
+
+    .sidebar a {
+        display: inline-flex;
+        padding: 9px;
+        margin: 8px 3px 0 0;
+    }
+
+    .main-content {
+        padding: 17px;
+    }
+
+    .topbar h1 {
+        font-size: 20px;
+    }
+
+    .online-status,
+    .ai-label {
+        display: none;
+    }
+
+    .chat-container {
+        height: 72vh;
+        min-height: 470px;
+    }
+
+    #chat-box {
+        padding: 15px;
+    }
+
+    .robot-scene {
+        transform: scale(.85);
+        margin-bottom: -10px;
+    }
+
+    .welcome-message h3 {
+        font-size: 19px;
+    }
+
+    .swm-message {
+        max-width: 85%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">♻</div>
+            WasteManage
+        </div>
+
+        <div class="brand-subtitle">SMART WASTE MANAGEMENT</div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="/"><span>▦</span> Dashboard</a>
+        <a href="/nasabah"><span>♙</span> Data Nasabah</a>
+        <a href="/transaksi"><span>▤</span> Transaksi Setoran</a>
+        <a href="/arsip"><span>▣</span> Arsip Setoran</a>
+        <a href="/buku-tabungan"><span>▧</span> Buku Tabungan</a>
+        <a href="/analisis"><span>▥</span> Analisis Data</a>
+        <a href="/chatbot" class="active"><span>✧</span> AI Assistant</a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>AI Assistant</h1>
+                <p>Your intelligent partner for a greener future.</p>
+            </div>
+
+            <div class="online-status">
+                <span class="online-dot"></span>
+                SYSTEM ONLINE
+            </div>
+        </div>
+
+        <section class="chat-container">
+
+            <div class="chat-header">
+
+                <div class="chat-header-left">
+                    <div class="header-icon">✧</div>
+                    <div>
+                        <h2>WasteBot Intelligence</h2>
+                        <p>Smart Waste Management AI</p>
+                    </div>
+                </div>
+
+                <div class="ai-label">✦ AI POWERED</div>
+
+            </div>
+
+            <div id="chat-box">
+
+                <div class="welcome-message" id="welcome-message">
+
+                    <div class="robot-scene">
+
+                        <div class="robot-aura"></div>
+                        <div class="robot-ring"></div>
+                        <div class="robot-shadow"></div>
+
+                        <div class="robot">
+
+                            <div class="robot-antenna"></div>
+
+                            <div class="robot-ear left"></div>
+                            <div class="robot-ear right"></div>
+
+                            <div class="robot-head">
+                                <div class="robot-face">
+                                    <div class="robot-eye"></div>
+                                    <div class="robot-eye"></div>
+                                    <div class="robot-mouth"></div>
+                                </div>
+                            </div>
+
+                            <div class="robot-arm left"></div>
+                            <div class="robot-arm right"></div>
+
+                            <div class="robot-body"></div>
+
+                        </div>
+
+                    </div>
+
+                    <h3>Meet <span>WasteBot.</span></h3>
+
+                    <p>
+                        Halo! Saya asisten AI Smart Waste Management.
+                        Saya siap membantu mengenali jenis sampah,
+                        memahami pemilahan, serta menemukan solusi
+                        pengolahan sampah yang lebih tepat.
+                    </p>
+
+                    <div class="suggestions">
+
+                        <button type="button" class="swm-suggestion">
+                            ♻ Apa itu sampah organik?
+                        </button>
+
+                        <button type="button" class="swm-suggestion">
+                            ◈ Perbedaan sampah organik dan anorganik?
+                        </button>
+
+                        <button type="button" class="swm-suggestion">
+                            ✧ Bagaimana mengolah sampah plastik?
+                        </button>
+
+                        <button type="button" class="swm-suggestion">
+                            🌱 Apa manfaat membuat kompos?
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="chat-input-area">
+
+                <form id="chat-form">
+
+                    <input
+                        type="text"
+                        id="user-input"
+                        placeholder="Ask WasteBot anything..."
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" id="send-button">
+                        Kirim ↗
+                    </button>
+
+                </form>
+
+                <div class="input-note">
+                    WASTEBOT AI • SMARTER WASTE, GREENER FUTURE
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatForm = document.getElementById("chat-form");
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendButton = document.getElementById("send-button");
+    const welcomeMessage = document.getElementById("welcome-message");
+
+    let isSending = false;
+
+    if (!chatForm || !chatBox || !userInput || !sendButton) {
+        console.error("Elemen chatbot tidak ditemukan.");
+        return;
+    }
+
+    function addMessage(message, sender) {
+        const row = document.createElement("div");
+        row.className = "swm-message-row " + sender;
+
+        const avatar = document.createElement("div");
+        avatar.className = "swm-avatar";
+        avatar.textContent = sender === "bot" ? "🤖" : "👤";
+
+        const bubble = document.createElement("div");
+        bubble.className = "swm-message";
+        bubble.textContent = message;
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+        removeTyping();
+
+        const row = document.createElement("div");
+        row.id = "typing-indicator";
+        row.className = "swm-message-row bot";
+
+        const avatar = document.createElement("div");
+        avatar.className = "swm-avatar";
+        avatar.textContent = "🤖";
+
+        const typing = document.createElement("div");
+        typing.className = "swm-message swm-typing";
+
+        for (let i = 0; i < 3; i++) {
+            const dot = document.createElement("span");
+            typing.appendChild(dot);
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(typing);
+        chatBox.appendChild(row);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTyping() {
+        const typing = document.getElementById("typing-indicator");
+        if (typing) typing.remove();
+    }
+
+    async function sendMessage(message) {
+
+        message = message.trim();
+
+        if (!message || isSending) return;
+
+        isSending = true;
+
+        if (welcomeMessage) {
+            welcomeMessage.remove();
+        }
+
+        addMessage(message, "user");
+
+        userInput.value = "";
+        userInput.disabled = true;
+        sendButton.disabled = true;
+        sendButton.textContent = "Memproses...";
+
+        showTyping();
+
+        try {
+
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "text/event-stream"
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || "Server mengalami kesalahan.");
+            }
+
+            if (!response.body) {
+                throw new Error("Browser tidak mendukung streaming.");
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+
+            let buffer = "";
+            let fullReply = "";
+            let serverError = "";
+            let finished = false;
+
+            while (!finished) {
+
+                const result = await reader.read();
+
+                if (result.done) break;
+
+                buffer += decoder.decode(result.value, {
+                    stream: true
+                });
+
+                const events = buffer.split(/\r?\n\r?\n/);
+                buffer = events.pop() || "";
+
+                for (const event of events) {
+
+                    const lines = event.split(/\r?\n/);
+
+                    for (const line of lines) {
+
+                        if (!line.startsWith("data:")) continue;
+
+                        const payload = line.slice(5).trim();
+
+                        if (!payload) continue;
+
+                        if (payload === "[DONE]") {
+                            finished = true;
+                            break;
+                        }
+
+                        try {
+
+                            const data = JSON.parse(payload);
+
+                            if (data.error) {
+                                serverError = data.error;
+                            }
+
+                            if (typeof data.text === "string") {
+                                fullReply += data.text;
+                            }
+
+                        } catch (error) {
+                            console.warn("Data SSE tidak valid:", payload);
+                        }
+                    }
+
+                    if (finished) break;
+                }
+            }
+
+            if (serverError) {
+                throw new Error(serverError);
+            }
+
+            if (!fullReply.trim()) {
+                throw new Error("AI tidak memberikan jawaban.");
+            }
+
+            removeTyping();
+            addMessage(fullReply.trim(), "bot");
+
+        } catch (error) {
+
+            console.error("Chatbot error:", error);
+
+            removeTyping();
+
+            addMessage(
+                "Maaf, terjadi kendala: " + error.message,
+                "bot"
+            );
+
+        } finally {
+
+            removeTyping();
+
+            isSending = false;
+            userInput.disabled = false;
+            sendButton.disabled = false;
+            sendButton.textContent = "Kirim ↗";
+
+            userInput.focus();
+        }
+    }
+
+    chatForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendMessage(userInput.value);
+    });
+
+    document.querySelectorAll(".swm-suggestion").forEach(button => {
+        button.addEventListener("click", function () {
+            const question = this.textContent
+                .replace(/^[^\p{L}\p{N}]+\s*/u, "")
+                .trim();
+
+            sendMessage(question);
+        });
+    });
+
+});
+</script>
+
+</body>
+</html>

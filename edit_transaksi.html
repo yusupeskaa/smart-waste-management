@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaksi Setoran</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2e8;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .detail-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border-radius: 9px;
+        }
+
+        .detail-item .form-group {
+            margin: 0;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .btn-add {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .btn-remove {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-save {
+            background: #15803d;
+            color: white;
+        }
+
+        .btn-back {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .total-box {
+            background: #f0fdf4;
+            padding: 18px;
+            border-radius: 9px;
+            margin-top: 18px;
+        }
+
+        .total-box p {
+            margin: 7px 0;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-item {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .detail-item .jenis {
+                grid-column: 1 / -1;
+            }
+
+            .actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Edit Transaksi Setoran</h1>
+        <p>Perbarui informasi transaksi dan rincian sampah nasabah.</p>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('edit_transaksi', id=transaksi.id) }}"
+          id="formTransaksi">
+
+        <div class="card">
+
+            <h3>Informasi Transaksi</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Nama Nasabah</label>
+
+                    <select name="nasabah_id" required>
+                        <option value="">Pilih Nasabah</option>
+
+                        {% for nasabah in daftar_nasabah %}
+                        <option value="{{ nasabah.id }}"
+                            {% if nasabah.id == transaksi.nasabah_id %}selected{% endif %}>
+                            {{ nasabah.nama }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tanggal Transaksi</label>
+                    <input type="date"
+                           name="tanggal"
+                           value="{{ transaksi.tanggal }}"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Keterangan</label>
+                <textarea name="keterangan"
+                          placeholder="Tambahkan keterangan transaksi...">{{ transaksi.keterangan or '' }}</textarea>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Rincian Sampah</h3>
+
+            <div id="daftarSampah">
+
+                {% for detail in detail_sampah %}
+                <div class="detail-item">
+
+                    <div class="form-group jenis">
+                        <label>Jenis Sampah</label>
+                        <input type="text"
+                               name="jenis_sampah[]"
+                               value="{{ detail.jenis_sampah }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Berat (kg)</label>
+                        <input type="number"
+                               name="berat[]"
+                               class="berat-item"
+                               value="{{ detail.berat }}"
+                               min="0.001"
+                               step="0.001"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Harga/kg (Rp)</label>
+                        <input type="text"
+                               name="harga_per_kg[]"
+                               class="harga-item"
+                               value="{{ detail.harga_per_kg }}"
+                               inputmode="numeric"
+                               placeholder="Contoh: 5.000"
+                               required>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-remove"
+                            onclick="hapusSampah(this)">
+                        Hapus
+                    </button>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-add"
+                    onclick="tambahSampah()">
+                + Tambah Sampah
+            </button>
+
+            <div class="total-box">
+                <p>Total Berat: <strong id="totalBerat">0 kg</strong></p>
+                <p>Total Setoran: <strong id="totalSetoran">Rp 0</strong></p>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-save">
+                Simpan Perubahan
+            </button>
+
+            <a href="{{ url_for('transaksi_setoran') }}"
+               class="btn btn-back">
+                Kembali
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    function ambilAngkaHarga(nilai) {
+        return parseFloat(
+            String(nilai).replace(/\./g, "").replace(/[^\d]/g, "")
+        ) || 0;
+    }
+
+    function formatHargaInput(input) {
+        const angka = String(input.value).replace(/\D/g, "");
+
+        input.value = angka
+            ? Number(angka).toLocaleString("id-ID")
+            : "";
+    }
+
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        }).format(angka);
+    }
+
+    function hitungTotal() {
+        let totalBerat = 0;
+        let totalSetoran = 0;
+
+        document.querySelectorAll(".detail-item").forEach(item => {
+            const berat = parseFloat(
+                item.querySelector(".berat-item").value
+            ) || 0;
+
+            const harga = ambilAngkaHarga(
+                item.querySelector(".harga-item").value
+            );
+
+            totalBerat += berat;
+            totalSetoran += berat * harga;
+        });
+
+        document.getElementById("totalBerat").textContent =
+            totalBerat.toLocaleString("id-ID") + " kg";
+
+        document.getElementById("totalSetoran").textContent =
+            formatRupiah(totalSetoran);
+    }
+
+    function pasangEventHarga() {
+        document.querySelectorAll(".harga-item").forEach(input => {
+            formatHargaInput(input);
+        });
+
+        hitungTotal();
+    }
+
+    function tambahSampah() {
+        const daftar = document.getElementById("daftarSampah");
+
+        const item = document.createElement("div");
+        item.className = "detail-item";
+
+        item.innerHTML = `
+            <div class="form-group jenis">
+                <label>Jenis Sampah</label>
+                <input type="text" name="jenis_sampah[]" required>
+            </div>
+
+            <div class="form-group">
+                <label>Berat (kg)</label>
+                <input type="number" name="berat[]"
+                       class="berat-item"
+                       min="0.001" step="0.001" required>
+            </div>
+
+            <div class="form-group">
+                <label>Harga/kg (Rp)</label>
+                <input type="text" name="harga_per_kg[]"
+                       class="harga-item"
+                       inputmode="numeric"
+                       placeholder="Contoh: 5.000"
+                       required>
+            </div>
+
+            <button type="button"
+                    class="btn btn-remove"
+                    onclick="hapusSampah(this)">
+                Hapus
+            </button>
+        `;
+
+        daftar.appendChild(item);
+        hitungTotal();
+    }
+
+    function hapusSampah(button) {
+        const daftar = document.getElementById("daftarSampah");
+
+        if (daftar.children.length <= 1) {
+            alert("Minimal harus ada satu jenis sampah.");
+            return;
+        }
+
+        button.closest(".detail-item").remove();
+        hitungTotal();
+    }
+
+    document.addEventListener("input", function(event) {
+        if (event.target.classList.contains("harga-item")) {
+            formatHargaInput(event.target);
+            hitungTotal();
+        }
+
+        if (event.target.classList.contains("berat-item")) {
+            hitungTotal();
+        }
+    });
+
+    document.getElementById("formTransaksi").addEventListener(
+        "submit",
+        function(event) {
+            if (document.querySelectorAll(".detail-item").length < 1) {
+                event.preventDefault();
+                alert("Minimal harus ada satu jenis sampah.");
+                return;
+            }
+
+            document.querySelectorAll(".harga-item").forEach(input => {
+                input.value = input.value.replace(/\./g, "");
+            });
+        }
+    );
+
+    pasangEventHarga();
+</script>
+
+</body>
+</html>

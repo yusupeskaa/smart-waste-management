@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Tabungan Nasabah | Smart Waste Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f8f6;
+            font-family: Arial, sans-serif;
+            color: #263b32;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+            color: #075b40;
+        }
+
+        .header p {
+            margin: 0;
+            color: #718078;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #075b40;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            color: #075b40;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .info-item span {
+            display: block;
+            color: #84918a;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            font-size: 15px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .table-card h3 {
+            margin-top: 0;
+            color: #075b40;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf1ee;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f0f7f3;
+            color: #075b40;
+        }
+
+        .amount {
+            color: #07834f;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #89958e;
+            padding: 30px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <div>
+                <h2>Detail Tabungan Nasabah</h2>
+                <p>Informasi dan riwayat setoran nasabah.</p>
+            </div>
+
+            <a href="{{ url_for('buku_tabungan') }}" class="back-button">
+                ← Kembali
+            </a>
+        </div>
+
+        <div class="info-card">
+            <h3>Informasi Nasabah</h3>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>Nama Nasabah</span>
+                    <strong>{{ nasabah.nama }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Alamat</span>
+                    <strong>{{ nasabah.alamat or '-' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Nomor HP</span>
+                    <strong>{{ nasabah.no_hp or '-' }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Riwayat Setoran</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Tanggal</th>
+                        <th>Rincian Sampah</th>
+                        <th>Total Berat</th>
+                        <th>Total Setoran</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaksi in daftar_transaksi %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ transaksi.tanggal }}</td>
+                        <td>{{ transaksi.rincian_sampah }}</td>
+                        <td>{{ transaksi.total_berat }} kg</td>
+                        <td class="amount">
+                            Rp {{ "{:,.0f}".format(transaksi.total_setoran or 0).replace(",", ".") }}
+                        </td>
+                        <td>{{ transaksi.keterangan or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Belum ada riwayat setoran untuk nasabah ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

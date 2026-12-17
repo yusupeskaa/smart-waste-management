@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">♻</div>
+            <div>
+                <h2>Waste<span>Manage</span></h2>
+                <small>Smart Management System</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU UTAMA</p>
+
+        <nav class="side-nav">
+            <a href="/" class="active">
+                <span>▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/nasabah">
+                <span>♙</span>
+                <span>Data Nasabah</span>
+            </a>
+
+            <a href="/transaksi">
+                <span>⇄</span>
+                <span>Transaksi Setoran</span>
+            </a>
+
+            <a href="/arsip">
+                <span>▣</span>
+                <span>Arsip Setoran</span>
+            </a>
+
+            <a href="/buku-tabungan">
+                <span>▤</span>
+                <span>Buku Tabungan</span>
+            </a>
+
+            <a href="/analisis">
+                <span>▥</span>
+                <span>Analisis Data</span>
+            </a>
+
+            <a href="/chatbot">
+                <span>✦</span>
+                <span>Chatbot AI</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <span>🌱</span>
+                <strong>Jaga Lingkungan</strong>
+                <p>Langkah kecil hari ini, lingkungan lebih baik esok hari.</p>
+            </div>
+            <small>Smart Waste Management © 2026</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Halaman / Dashboard</p>
+                <h2>Dashboard</h2>
+            </div>
+
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Pengelola Sistem</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="welcome-tag">♻ SMART WASTE MANAGEMENT</span>
+                <h1>Selamat Datang!</h1>
+                <p>Pantau dan kelola data pengelolaan sampah dengan lebih mudah.</p>
+            </div>
+            <div class="welcome-illustration">🌿</div>
+        </section>
+
+        <!-- STATISTIK DASHBOARD -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Total Sampah</span>
+                    <div class="stat-icon green">♻</div>
+                </div>
+                <h2 class="counter" data-target="{{ statistik.total_sampah }}">0</h2>
+                <p>Total berat sampah (kg)</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Sampah Organik</span>
+                    <div class="stat-icon lime">🌱</div>
+                </div>
+                <h2 class="counter" data-target="{{ statistik.organik }}">0</h2>
+                <p>Total berat sampah (kg)</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Sampah Anorganik</span>
+                    <div class="stat-icon blue">♧</div>
+                </div>
+                <h2 class="counter" data-target="{{ statistik.anorganik }}">0</h2>
+                <p>Total berat sampah (kg)</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Sampah B3</span>
+                    <div class="stat-icon orange">⚠</div>
+                </div>
+                <h2 class="counter" data-target="{{ statistik.b3 }}">0</h2>
+                <p>Total berat sampah (kg)</p>
+            </article>
+
+        </section>
+
+        <!-- GRAFIK DINAMIS -->
+        <section class="dashboard-content-grid">
+
+            <div class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Ringkasan Pengelolaan Sampah</h3>
+                        <p>Visualisasi berat sampah berdasarkan kategori</p>
+                    </div>
+                    <span class="panel-badge">Statistik</span>
+                </div>
+
+                <div class="bar-chart">
+
+                    {% set nilai_maks = [
+                        statistik.organik,
+                        statistik.anorganik,
+                        statistik.b3,
+                        1
+                    ] | max %}
+
+                    <div class="bar-item">
+                        <div class="bar-value">
+                            {{ statistik.organik | round(2) }} kg
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill organic"
+                                 style="width: {{ statistik.organik / nilai_maks * 100 }}%;">
+                            </div>
+                        </div>
+                        <span>Organik</span>
+                    </div>
+
+                    <div class="bar-item">
+                        <div class="bar-value">
+                            {{ statistik.anorganik | round(2) }} kg
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill inorganic"
+                                 style="width: {{ statistik.anorganik / nilai_maks * 100 }}%;">
+                            </div>
+                        </div>
+                        <span>Anorganik</span>
+                    </div>
+
+                    <div class="bar-item">
+                        <div class="bar-value">
+                            {{ statistik.b3 | round(2) }} kg
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill hazardous"
+                                 style="width: {{ statistik.b3 / nilai_maks * 100 }}%;">
+                            </div>
+                        </div>
+                        <span>B3</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- INFORMASI SISTEM -->
+            <div class="panel activity-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Informasi Sistem</h3>
+                        <p>Ringkasan aplikasi</p>
+                    </div>
+                </div>
+
+                <div class="system-info">
+                    <div class="system-icon">🗄️</div>
+                    <div>
+                        <strong>Database Online</strong>
+                        <p>PostgreSQL Neon</p>
+                    </div>
+                    <span class="status-dot"></span>
+                </div>
+
+                <div class="system-info">
+                    <div class="system-icon">🤖</div>
+                    <div>
+                        <strong>Chatbot AI</strong>
+                        <p>Google Gemini</p>
+                    </div>
+                    <span class="status-dot"></span>
+                </div>
+
+                <div class="eco-message">
+                    <span>🌍</span>
+                    <p>Kelola sampah dengan bijak untuk menciptakan lingkungan yang lebih bersih.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            Smart Waste Management · Sistem Pengelolaan Sampah
+        </footer>
+
+    </main>
+
+    <!-- ANIMASI ANGKA -->
+    <script>
+        document.querySelectorAll(".counter").forEach(counter => {
+            const target = Number(counter.dataset.target);
+            const duration = 1400;
+            const startTime = performance.now();
+
+            function updateNumber(currentTime) {
+                const progress = Math.min(
+                    (currentTime - startTime) / duration, 1
+                );
+
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                counter.textContent =
+                    (target * eased).toLocaleString("id-ID", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + " Kg";
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                }
+            }
+
+            requestAnimationFrame(updateNumber);
+        });
+    </script>
+
+</body>
+</html>

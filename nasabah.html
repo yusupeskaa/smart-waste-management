@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Nasabah | Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .nasabah-page {
+            background: #f4f8f5;
+        }
+
+        .nasabah-content {
+            padding: 25px 30px;
+        }
+
+        .nasabah-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .nasabah-header h1 {
+            color: #174f3b;
+            font-size: 28px;
+            margin: 8px 0;
+        }
+
+        .nasabah-header p {
+            color: #82948a;
+            margin: 0;
+        }
+
+        .nasabah-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+        }
+
+        .summary-card span {
+            color: #82948a;
+            font-size: 14px;
+        }
+
+        .summary-card h2 {
+            color: #16734e;
+            font-size: 30px;
+            margin: 12px 0 0;
+        }
+
+        .nasabah-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+            margin-bottom: 25px;
+        }
+
+        .nasabah-panel h3 {
+            color: #174f3b;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .nasabah-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: #52665b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            padding: 12px 14px;
+            border: 1px solid #dce7df;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25,135,84,.10);
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-add {
+            background: #168653;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #106b41;
+        }
+
+        .btn-edit {
+            background: #eaf4ff;
+            color: #2874bd;
+        }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #d43b3b;
+        }
+
+        .btn-save {
+            background: #168653;
+            color: white;
+        }
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 12px 15px;
+            border: 1px solid #dce7df;
+            border-radius: 10px;
+            min-width: 230px;
+            outline: none;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .nasabah-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .nasabah-table th {
+            background: #f0f7f2;
+            color: #466454;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        .nasabah-table td {
+            padding: 15px;
+            border-bottom: 1px solid #edf1ee;
+            color: #52665b;
+            font-size: 14px;
+        }
+
+        .nasabah-table tr:hover td {
+            background: #fbfdfb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit-form {
+            display: none;
+            background: #f5faf6;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        .empty-data {
+            text-align: center;
+            padding: 35px;
+            color: #91a197;
+        }
+
+        @media (max-width: 650px) {
+            .nasabah-content {
+                padding: 18px;
+            }
+
+            .nasabah-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-full {
+                grid-column: auto;
+            }
+
+            .nasabah-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page nasabah-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">♻</div>
+            <div>
+                <h2>Waste<span>Manage</span></h2>
+                <small>Smart Management System</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU UTAMA</p>
+
+        <nav class="side-nav">
+            <a href="/"><span>▦</span> Dashboard</a>
+            <a href="/nasabah" class="active"><span>♙</span> Data Nasabah</a>
+            <a href="/transaksi"><span>⇄</span> Transaksi Setoran</a>
+            <a href="/buku-tabungan"><span>▤</span> Buku Tabungan</a>
+            <a href="/analisis"><span>▥</span> Analisis Data</a>
+            <a href="/chatbot"><span>✦</span> Chatbot AI</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <span>🌱</span>
+                <strong>Jaga Lingkungan</strong>
+                <p>Langkah kecil hari ini, lingkungan lebih baik esok hari.</p>
+            </div>
+            <small>Smart Waste Management © 2026</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Halaman / Data Nasabah</p>
+                <h2>Data Nasabah</h2>
+            </div>
+
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Pengelola Sistem</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="nasabah-content">
+
+            <section class="nasabah-header">
+                <div>
+                    <h1>Manajemen Nasabah</h1>
+                    <p>Kelola informasi dan data anggota Bank Sampah.</p>
+                </div>
+            </section>
+
+            <section class="nasabah-summary">
+                <div class="summary-card">
+                    <span>Total Nasabah Terdaftar</span>
+                    <h2>{{ data | length }}</h2>
+                </div>
+            </section>
+
+            <section class="nasabah-panel">
+                <h3>＋ Tambah Nasabah Baru</h3>
+
+                <form method="POST" action="{{ url_for('data_nasabah') }}"
+                      class="nasabah-form">
+
+                    <div class="form-group">
+                        <label>Nama Lengkap *</label>
+                        <input type="text" name="nama"
+                               placeholder="Masukkan nama nasabah"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nomor HP</label>
+                        <input type="tel" name="no_hp"
+                               placeholder="Contoh: 081234567890">
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label>Alamat</label>
+                        <input type="text" name="alamat"
+                               placeholder="Masukkan alamat lengkap">
+                    </div>
+
+                    <div class="form-group form-full">
+                        <button type="submit" class="btn btn-add">
+                            + Simpan Nasabah
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+            <section class="nasabah-panel">
+                <h3>Daftar Nasabah</h3>
+
+                <div class="table-tools">
+                    <span>Data seluruh nasabah terdaftar</span>
+                    <input type="text" id="searchNasabah"
+                           class="search-box"
+                           placeholder="Cari nama atau nomor HP...">
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="nasabah-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama Nasabah</th>
+                                <th>Nomor HP</th>
+                                <th>Alamat</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="nasabahTable">
+
+                            {% for nasabah in data %}
+                            <tr class="nasabah-row">
+                                <td>{{ loop.index }}</td>
+                                <td>{{ nasabah.nama }}</td>
+                                <td>{{ nasabah.no_hp or '-' }}</td>
+                                <td>{{ nasabah.alamat or '-' }}</td>
+                                <td>{{ nasabah.tanggal_daftar }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button type="button"
+                                                class="btn btn-edit"
+                                                onclick="toggleEdit({{ nasabah.id }})">
+                                            Edit
+                                        </button>
+
+                                        <form method="POST"
+                                              action="{{ url_for('hapus_nasabah', id=nasabah.id) }}"
+                                              onsubmit="return confirm('Yakin ingin menghapus nasabah ini?')">
+                                            <button type="submit"
+                                                    class="btn btn-delete">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr class="edit-row">
+                                <td colspan="6">
+                                    <div class="edit-form" id="edit-{{ nasabah.id }}">
+                                        <form method="POST"
+                                              action="{{ url_for('edit_nasabah', id=nasabah.id) }}"
+                                              class="nasabah-form">
+
+                                            <div class="form-group">
+                                                <label>Nama Nasabah</label>
+                                                <input type="text" name="nama"
+                                                       value="{{ nasabah.nama }}"
+                                                       required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Nomor HP</label>
+                                                <input type="tel" name="no_hp"
+                                                       value="{{ nasabah.no_hp or '' }}">
+                                            </div>
+
+                                            <div class="form-group form-full">
+                                                <label>Alamat</label>
+                                                <input type="text" name="alamat"
+                                                       value="{{ nasabah.alamat or '' }}">
+                                            </div>
+
+                                            <div class="form-group form-full">
+                                                <button type="submit" class="btn btn-save">
+                                                    Simpan Perubahan
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-data">
+                                    Belum ada data nasabah. Silakan tambahkan nasabah baru.
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+        <footer class="dashboard-footer">
+            Smart Waste Management · Sistem Pengelolaan Sampah
+        </footer>
+
+    </main>
+
+    <script>
+        // Fitur pencarian nasabah
+        document.getElementById("searchNasabah").addEventListener("input", function() {
+            const keyword = this.value.toLowerCase();
+            const rows = document.querySelectorAll(".nasabah-row");
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const editRow = row.nextElementSibling;
+
+                const cocok = text.includes(keyword);
+
+                row.style.display = cocok ? "" : "none";
+
+                if (editRow && editRow.classList.contains("edit-row")) {
+                    editRow.style.display = cocok ? "" : "none";
+                }
+            });
+        });
+
+        // Membuka dan menutup formulir edit
+        function toggleEdit(id) {
+            const form = document.getElementById("edit-" + id);
+            form.classList.toggle("active");
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tabungan Nasabah | Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #edf3f9, #f5f8fc);
+            color: #263445;
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #075b40;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 17px;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            background: linear-gradient(135deg, #07945d, #27c889);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 21px;
+        }
+
+        .menu-label {
+            color: #a8d8c5;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 12px;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .side-nav a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            text-decoration: none;
+            color: #e0f2e9;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: .25s;
+        }
+
+        .side-nav a span:first-child {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .side-nav a:hover,
+        .side-nav a.active {
+            background: rgba(255,255,255,.14);
+            color: white;
+        }
+
+        .side-nav a.active {
+            font-weight: bold;
+            border-left: 4px solid #35d69a;
+        }
+
+        .sidebar-bottom { margin-top: auto; }
+
+        .eco-card {
+            background: rgba(255,255,255,.10);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            color: #d8f5e7;
+            font-size: 12px;
+            line-height: 1.6;
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .eco-card strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-copyright {
+            color: #a8d8c5;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .dashboard-main {
+            margin-left: 255px;
+            min-height: 100vh;
+            padding: 30px 35px;
+            background:
+                radial-gradient(ellipse at 100% 5%, rgba(16,185,129,.18), transparent 35%),
+                radial-gradient(ellipse at 0% 95%, rgba(59,130,246,.16), transparent 38%),
+                linear-gradient(135deg, #edf3f9, #f5f8fc);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .topbar-title strong { color: #263445; }
+
+        .page-label {
+            background: white;
+            border: 1px solid #dcece3;
+            padding: 10px 16px;
+            border-radius: 9px;
+            color: #168451;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .page-header { margin-bottom: 27px; }
+
+        .page-header h1 {
+            font-size: 27px;
+            margin: 0 0 9px;
+            color: #243447;
+        }
+
+        .page-header p {
+            color: #8491a3;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .period-info {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: white;
+            color: #168451;
+            border: 1px solid #dcece3;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 27px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(30,50,70,.10);
+            transition: .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(30,50,70,.16);
+        }
+
+        .stat-card:nth-child(1) {
+            background: linear-gradient(135deg, #087f5b, #20bf83);
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #2563eb, #60a5fa);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #ea8b18, #fbbf24);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        }
+
+        .stat-card:nth-child(5) {
+            background: linear-gradient(135deg, #0f766e, #2dd4bf);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-title {
+            color: rgba(255,255,255,.9);
+            font-size: 13px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255,255,255,.22);
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 25px;
+            color: white;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            color: rgba(255,255,255,.85);
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e7eee9;
+            border-top: 4px solid #16a36a;
+            box-shadow: 0 6px 20px rgba(30,50,70,.06);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .table-title h3 {
+            margin: 0 0 7px;
+            font-size: 17px;
+            color: #263445;
+        }
+
+        .table-title p {
+            margin: 0;
+            color: #9aa5b3;
+            font-size: 12px;
+        }
+
+        .search-box { position: relative; }
+
+        .search-box input {
+            width: 270px;
+            max-width: 100%;
+            padding: 12px 15px 12px 38px;
+            border: 1px solid #dce7e0;
+            border-radius: 10px;
+            outline: none;
+            font-size: 13px;
+            background: #fbfdfc;
+        }
+
+        .search-box input:focus {
+            border-color: #19a56b;
+            box-shadow: 0 0 0 3px rgba(25,165,107,.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 10px;
+            color: #16a36a;
+            font-size: 17px;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #e8f5ed;
+            color: #16734b;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 16px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #edf1f5;
+            font-size: 13px;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover { background: #f0faf4; }
+
+        .number-badge {
+            width: 30px;
+            height: 30px;
+            background: #dff5e8;
+            color: #07834e;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .nama-nasabah {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .saldo {
+            color: #07834e;
+            font-weight: bold;
+        }
+
+        .saldo-bulan {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .saldo-tahun {
+            color: #7c3aed;
+            font-weight: bold;
+        }
+
+        .transaction-badge {
+            display: inline-block;
+            background: #eaf1ff;
+            color: #3268bd;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .detail-button {
+            display: inline-block;
+            padding: 9px 13px;
+            background: #087f5b;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .detail-button:hover {
+            background: #056344;
+            transform: translateY(-2px);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #9aa5b3;
+        }
+
+        .table-footer {
+            margin-top: 17px;
+            padding-top: 15px;
+            border-top: 1px solid #edf1f5;
+            color: #9aa5b3;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: #a0aab7;
+            font-size: 11px;
+            padding: 25px 0 5px;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-main { padding: 25px 22px; }
+            .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+            }
+
+            .brand { padding-bottom: 15px; }
+
+            .side-nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .side-nav a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .sidebar-bottom { display: none; }
+
+            .dashboard-main {
+                margin-left: 0;
+                padding: 22px 15px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .page-header h1 { font-size: 23px; }
+            .table-card { padding: 17px; }
+            .table-header { align-items: stretch; }
+            .search-box input { width: 100%; }
+            .search-box { width: 100%; }
+            .topbar { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">♻</div>
+        <span>WasteManage</span>
+    </div>
+
+    <div class="menu-label">MENU UTAMA</div>
+
+    <nav class="side-nav">
+        <a href="/">
+            <span>▦</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/nasabah">
+            <span>♙</span>
+            <span>Data Nasabah</span>
+        </a>
+
+        <a href="/transaksi">
+            <span>⇄</span>
+            <span>Transaksi Setoran</span>
+        </a>
+
+        <a href="/buku-tabungan" class="active">
+            <span>▤</span>
+            <span>Buku Tabungan</span>
+        </a>
+
+        <a href="/analisis">
+            <span>▥</span>
+            <span>Analisis Data</span>
+        </a>
+
+        <a href="/chatbot">
+            <span>✧</span>
+            <span>Chatbot AI</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="eco-card">
+            <strong>🌱 Lingkungan Lebih Baik</strong>
+            Kelola sampah dengan bijak untuk menciptakan lingkungan yang lebih bersih.
+        </div>
+
+        <div class="sidebar-copyright">
+            Smart Waste Management © 2026
+        </div>
+    </div>
+
+</aside>
+
+<main class="dashboard-main">
+
+    <div class="topbar">
+        <div class="topbar-title">
+            Halaman / <strong>Buku Tabungan</strong>
+        </div>
+
+        <div class="page-label">
+            ♧ Sistem Bank Sampah
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h1>Buku Tabungan Nasabah</h1>
+        <p>Rekap setoran mingguan, bulanan, dan tahunan setiap nasabah.</p>
+
+        <div class="period-info">
+            <span class="period-badge">
+                📅 Periode Bulan: {{ bulan_aktif | default('Bulan berjalan') }}
+            </span>
+
+            <span class="period-badge">
+                📊 Tahun: {{ tahun_aktif | default('Tahun berjalan') }}
+            </span>
+        </div>
+    </div>
+
+    <div class="cards">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">Total Nasabah</span>
+                <div class="stat-icon">♙</div>
+            </div>
+            <h2>{{ total_nasabah | default(0) }}</h2>
+            <div class="stat-description">Jumlah seluruh nasabah terdaftar</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">Total Berat Sampah</span>
+                <div class="stat-icon">⚖</div>
+            </div>
+            <h2>{{ total_berat | default(0) }} kg</h2>
+            <div class="stat-description">Akumulasi berat seluruh setoran</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">Total Setoran Bulan Ini</span>
+                <div class="stat-icon">📅</div>
+            </div>
+            <h2>
+                Rp {{ "{:,.0f}".format(total_bulan_ini | default(0, true) | float).replace(",", ".") }}
+            </h2>
+            <div class="stat-description">Akumulasi setoran seluruh nasabah bulan ini</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">Total Tabungan Tahun Ini</span>
+                <div class="stat-icon">📈</div>
+            </div>
+            <h2>
+                Rp {{ "{:,.0f}".format(total_tahun_ini | default(0, true) | float).replace(",", ".") }}
+            </h2>
+            <div class="stat-description">Akumulasi setoran sejak awal tahun</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">Total Saldo Keseluruhan</span>
+                <div class="stat-icon">💰</div>
+            </div>
+            <h2>
+                Rp {{ "{:,.0f}".format(total_saldo | default(0, true) | float).replace(",", ".") }}
+            </h2>
+            <div class="stat-description">Akumulasi seluruh riwayat tabungan</div>
+        </div>
+
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-header">
+            <div class="table-title">
+                <h3>Daftar Tabungan Nasabah</h3>
+                <p>Ringkasan setoran setiap nasabah berdasarkan periode.</p>
+            </div>
+
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="text"
+                    id="cariNasabah"
+                    placeholder="Cari nama nasabah..."
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Nasabah</th>
+                        <th>Jumlah Transaksi</th>
+                        <th>Total Berat</th>
+                        <th>Setoran Bulan Ini</th>
+                        <th>Tabungan Tahun Ini</th>
+                        <th>Total Saldo</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelNasabah">
+
+                    {% for nasabah in daftar_tabungan %}
+                    <tr>
+                        <td>
+                            <span class="number-badge">{{ loop.index }}</span>
+                        </td>
+
+                        <td class="nama-nasabah">
+                            {{ nasabah.nama }}
+                        </td>
+
+                        <td>
+                            <span class="transaction-badge">
+                                {{ nasabah.jumlah_transaksi | default(0) }} Transaksi
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ nasabah.total_berat | default(0) }} kg
+                        </td>
+
+                        <td class="saldo-bulan">
+                            Rp {{ "{:,.0f}".format(nasabah.total_bulan | default(0, true) | float).replace(",", ".") }}
+                        </td>
+
+                        <td class="saldo-tahun">
+                            Rp {{ "{:,.0f}".format(nasabah.total_tahun | default(0, true) | float).replace(",", ".") }}
+                        </td>
+
+                        <td class="saldo">
+                            Rp {{ "{:,.0f}".format(nasabah.saldo | default(0, true) | float).replace(",", ".") }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('detail_tabungan', id=nasabah.id) }}"
+                                class="detail-button"
+                            >
+                                Lihat Detail
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Belum ada data tabungan nasabah.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            Setoran bulan ini dihitung berdasarkan transaksi pada bulan berjalan.
+            Tabungan tahun ini merupakan akumulasi setoran dari Januari sampai bulan berjalan.
+            Riwayat bulan dan tahun sebelumnya tetap tersimpan dan tidak dihapus ketika periode berganti.
+        </div>
+
+    </div>
+
+    <div class="dashboard-footer">
+        © 2026 Smart Waste Management. Sistem Pengelolaan Bank Sampah.
+    </div>
+
+</main>
+
+<script>
+    const inputCari = document.getElementById("cariNasabah");
+
+    inputCari.addEventListener("input", function() {
+        const kataKunci = this.value.toLowerCase().trim();
+        const baris = document.querySelectorAll("#tabelNasabah tr");
+
+        baris.forEach(row => {
+            const nama = row.cells[1]?.textContent.toLowerCase().trim() || "";
+            row.style.display = nama.includes(kataKunci) ? "" : "none";
+        });
+    });
+</script>
+
+</body>
+</html>

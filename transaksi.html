@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi Setoran | Smart Waste Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .transaksi-page { background: #f4f8f5; }
+        .transaksi-content { padding: 25px 30px; }
+        .transaksi-header { margin-bottom: 25px; }
+        .transaksi-header h1 { color: #174f3b; font-size: 28px; margin: 8px 0; }
+        .transaksi-header p { color: #82948a; margin: 0; }
+
+        .periode-card {
+            background: linear-gradient(135deg, #16734e, #239968);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 18px rgba(22,115,78,.12);
+        }
+
+        .periode-card span {
+            font-size: 13px;
+            opacity: .85;
+        }
+
+        .periode-card h2 {
+            font-size: 21px;
+            margin: 7px 0 0;
+        }
+
+        .periode-status {
+            background: rgba(255,255,255,.17);
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .transaksi-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card, .transaksi-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+        }
+
+        .summary-card span { color: #82948a; font-size: 14px; }
+        .summary-card h2 { color: #16734e; font-size: 28px; margin: 12px 0 0; }
+
+        .transaksi-panel { margin-bottom: 25px; }
+        .transaksi-panel h3 { color: #174f3b; margin-top: 0; margin-bottom: 20px; }
+
+        .transaksi-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { color: #52665b; font-size: 14px; font-weight: 600; }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 12px 14px;
+            border: 1px solid #dce7df;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25,135,84,.10);
+        }
+
+        .form-full { grid-column: 1 / -1; }
+
+        .btn-add, .btn-remove {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-add { background: #168653; color: white; }
+        .btn-add:hover { background: #106b41; }
+        .btn-remove { background: #fff0f0; color: #c0392b; }
+        .btn-remove:hover { background: #ffe0e0; }
+
+        .item-sampah {
+            border: 1px solid #e0ebe3;
+            background: #fbfdfb;
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .item-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #16734e;
+            font-weight: 700;
+        }
+
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .subtotal {
+            margin-top: 12px;
+            color: #52665b;
+            font-size: 14px;
+        }
+
+        .subtotal strong {
+            color: #16734e;
+            font-size: 17px;
+        }
+
+        .total-preview {
+            background: #f0f7f2;
+            padding: 18px;
+            border-radius: 12px;
+            color: #466454;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0;
+        }
+
+        .total-preview strong {
+            color: #16734e;
+            font-size: 21px;
+        }
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 12px 15px;
+            border: 1px solid #dce7df;
+            border-radius: 10px;
+            min-width: 230px;
+            outline: none;
+        }
+
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        .transaksi-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+
+        .transaksi-table th {
+            background: #f0f7f2;
+            color: #466454;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        .transaksi-table td {
+            padding: 15px;
+            border-bottom: 1px solid #edf1ee;
+            color: #52665b;
+            font-size: 14px;
+        }
+
+        .transaksi-table tr:hover td { background: #fbfdfb; }
+        .empty-data { text-align: center; padding: 35px; color: #91a197; }
+
+        @media (max-width: 850px) {
+            .item-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .transaksi-content { padding: 18px; }
+            .transaksi-form, .item-grid { grid-template-columns: 1fr; }
+            .form-full { grid-column: auto; }
+            .search-box { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page transaksi-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">♻</div>
+            <div>
+                <h2>Waste<span>Manage</span></h2>
+                <small>Smart Management System</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU UTAMA</p>
+
+        <nav class="side-nav">
+            <a href="/"><span>▦</span> Dashboard</a>
+            <a href="/nasabah"><span>♙</span> Data Nasabah</a>
+            <a href="/transaksi" class="active"><span>⇄</span> Transaksi Setoran</a>
+            <a href="/arsip"><span>▤</span> Arsip Transaksi</a>
+            <a href="/buku-tabungan"><span>▤</span> Buku Tabungan</a>
+            <a href="/analisis"><span>▥</span> Analisis Data</a>
+            <a href="/chatbot"><span>✦</span> Chatbot AI</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <span>🌱</span>
+                <strong>Jaga Lingkungan</strong>
+                <p>Langkah kecil hari ini, lingkungan lebih baik esok hari.</p>
+            </div>
+            <small>Smart Waste Management © 2026</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Halaman / Transaksi Setoran</p>
+                <h2>Transaksi Setoran</h2>
+            </div>
+
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Pengelola Sistem</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="transaksi-content">
+
+            <section class="transaksi-header">
+                <h1>Manajemen Transaksi Setoran</h1>
+                <p>Catat beberapa jenis sampah dari satu nasabah dalam satu transaksi.</p>
+            </section>
+
+            <section class="periode-card">
+                <div>
+                    <span>PERIODE SETORAN AKTIF</span>
+                    <h2>
+                        {% if awal_minggu is defined and akhir_minggu is defined %}
+                            {{ awal_minggu.strftime('%d %B %Y') }} – {{ akhir_minggu.strftime('%d %B %Y') }}
+                        {% else %}
+                            Minggu Berjalan
+                        {% endif %}
+                    </h2>
+                </div>
+                <div class="periode-status">● Minggu Aktif</div>
+            </section>
+
+            <section class="transaksi-summary">
+                <div class="summary-card">
+                    <span>Total Transaksi Minggu Ini</span>
+                    <h2>{{ daftar_transaksi | length }}</h2>
+                </div>
+            </section>
+
+            <section class="transaksi-panel">
+                <h3>＋ Tambah Transaksi Setoran</h3>
+
+                <form method="POST" action="{{ url_for('transaksi_setoran') }}" id="formTransaksi">
+
+                    <div class="transaksi-form">
+                        <div class="form-group">
+                            <label>Nama Nasabah *</label>
+                            <select name="nasabah_id" required>
+                                <option value="">-- Pilih Nasabah --</option>
+                                {% for nasabah in daftar_nasabah %}
+                                <option value="{{ nasabah.id }}">{{ nasabah.nama }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tanggal Setoran *</label>
+                            <input type="date" name="tanggal" id="tanggalSetoran" required>
+                        </div>
+                    </div>
+
+                    <div style="margin: 25px 0 15px;">
+                        <h3>Daftar Sampah yang Disetorkan</h3>
+                        <p style="color:#82948a;font-size:13px;">
+                            Pilih jenis sampah atau ketik nama jenis sampah sendiri.
+                        </p>
+                    </div>
+
+                    <div id="daftarItem">
+                        <div class="item-sampah">
+                            <div class="item-heading">
+                                <span>Jenis Sampah 1</span>
+                            </div>
+
+                            <div class="item-grid">
+                                <div class="form-group">
+                                    <label>Jenis Sampah *</label>
+                                    <input type="text" name="jenis_sampah[]" list="pilihanSampah"
+                                           placeholder="Pilih atau ketik jenis sampah" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Berat (Kg) *</label>
+                                    <input type="number" name="berat[]" class="berat-item"
+                                           placeholder="Contoh: 1 atau 0.5" min="0.001"
+                                           step="0.001" required>
+                                    <small style="color:#82948a;">Masukkan 1 untuk 1 kg, 0.5 untuk setengah kg.</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Harga per Kg (Rp) *</label>
+                                    <input type="text" name="harga_per_kg[]" class="harga-item"
+                                           inputmode="numeric" placeholder="Contoh: 5000" required>
+                                </div>
+                            </div>
+
+                            <div class="subtotal">
+                                Subtotal: <strong class="subtotal-value">Rp0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <datalist id="pilihanSampah">
+                        <option value="Kertas">
+                        <option value="Kardus">
+                        <option value="Kaleng">
+                        <option value="Plastik">
+                        <option value="Kaca">
+                        <option value="Besi">
+                        <option value="Botol">
+                    </datalist>
+
+                    <button type="button" class="btn-add" id="tambahItem">
+                        + Tambah Sampah
+                    </button>
+
+                    <div class="transaksi-panel" style="background:#fbfdfb;margin-top:22px;padding:18px;">
+                        <h3>Ringkasan Transaksi</h3>
+
+                        <div class="total-preview">
+                            <div class="total-line">
+                                Total Berat:
+                                <strong id="totalBerat">0 Kg</strong>
+                            </div>
+                            <div class="total-line">
+                                Total Setoran:
+                                <strong id="totalSetoran">Rp0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:20px;">
+                        <label>Keterangan</label>
+                        <textarea name="keterangan" rows="3"
+                                  placeholder="Tambahkan keterangan jika diperlukan"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-add" style="margin-top:18px;">
+                        + Simpan Transaksi
+                    </button>
+                </form>
+            </section>
+
+            <section class="transaksi-panel">
+                <h3>Daftar Transaksi Minggu Berjalan</h3>
+
+                <div class="table-tools">
+                    <span>Transaksi pada periode minggu aktif</span>
+                    <input type="text" id="searchTransaksi"
+                           class="search-box"
+                           placeholder="Cari nama atau jenis sampah...">
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="transaksi-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Tanggal</th>
+                                <th>Nama Nasabah</th>
+                                <th>Rincian Sampah</th>
+                                <th>Total Berat</th>
+                                <th>Total Setoran</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for transaksi in daftar_transaksi %}
+                            <tr class="transaksi-row">
+                                <td>{{ loop.index }}</td>
+                                <td>{{ transaksi.tanggal }}</td>
+                                <td>{{ transaksi.nama_nasabah }}</td>
+                                <td>{{ transaksi.rincian_sampah }}</td>
+                                <td>{{ transaksi.total_berat or 0 }} Kg</td>
+                                <td>
+                                    <strong>
+                                        Rp{{ "{:,.0f}".format(transaksi.total_setoran|float) }}
+                                    </strong>
+                                </td>
+                                <td>{{ transaksi.keterangan or '-' }}</td>
+                                <td style="white-space: nowrap;">
+                                    <a href="{{ url_for('edit_transaksi', id=transaksi.id) }}"
+                                       style="display:inline-block;padding:8px 12px;background:#e0f2fe;color:#0369a1;border-radius:7px;text-decoration:none;font-weight:600;margin-right:5px;">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('hapus_transaksi', id=transaksi.id) }}"
+                                          style="display:inline-block;"
+                                          onsubmit="return confirm('Yakin ingin menghapus transaksi ini beserta seluruh rincian sampahnya?')">
+                                        <button type="submit"
+                                                style="padding:8px 12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;cursor:pointer;font-weight:600;">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="empty-data">
+                                    Belum ada transaksi pada minggu ini.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+        <footer class="dashboard-footer">
+            Smart Waste Management · Sistem Pengelolaan Sampah
+        </footer>
+
+    </main>
+
+    <script>
+        const daftarItem = document.getElementById("daftarItem");
+        const tombolTambah = document.getElementById("tambahItem");
+
+        function formatRupiah(nilai) {
+            return "Rp" + Math.round(nilai).toLocaleString("id-ID");
+        }
+
+        function ambilAngkaHarga(nilai) {
+            return parseFloat(nilai.replace(/\D/g, "")) || 0;
+        }
+
+        function formatHargaInput(input) {
+            const angka = input.value.replace(/\D/g, "");
+            input.value = angka ? Number(angka).toLocaleString("id-ID") : "";
+        }
+
+        function hitungTotal() {
+            let totalBerat = 0;
+            let totalSetoran = 0;
+
+            document.querySelectorAll(".item-sampah").forEach(item => {
+                const berat = parseFloat(item.querySelector(".berat-item").value) || 0;
+                const harga = ambilAngkaHarga(item.querySelector(".harga-item").value);
+                const subtotal = berat * harga;
+
+                totalBerat += berat;
+                totalSetoran += subtotal;
+
+                item.querySelector(".subtotal-value").textContent = formatRupiah(subtotal);
+            });
+
+            document.getElementById("totalBerat").textContent =
+                totalBerat.toLocaleString("id-ID", { maximumFractionDigits: 3 }) + " Kg";
+
+            document.getElementById("totalSetoran").textContent =
+                formatRupiah(totalSetoran);
+        }
+
+        function perbaruiNomor() {
+            const semuaItem = document.querySelectorAll(".item-sampah");
+
+            semuaItem.forEach((item, index) => {
+                item.querySelector(".item-heading span").textContent =
+                    "Jenis Sampah " + (index + 1);
+
+                const tombolHapus = item.querySelector(".btn-remove");
+
+                if (tombolHapus) {
+                    tombolHapus.style.display =
+                        semuaItem.length > 1 ? "inline-block" : "none";
+                }
+            });
+        }
+
+        function pasangEvent(item) {
+            item.querySelectorAll("input").forEach(input => {
+                input.addEventListener("input", function() {
+                    if (this.classList.contains("harga-item")) {
+                        formatHargaInput(this);
+                    }
+                    hitungTotal();
+                });
+            });
+
+            const tombolHapus = item.querySelector(".btn-remove");
+
+            if (tombolHapus) {
+                tombolHapus.addEventListener("click", function() {
+                    item.remove();
+                    perbaruiNomor();
+                    hitungTotal();
+                });
+            }
+        }
+
+        tombolTambah.addEventListener("click", function() {
+            const item = document.createElement("div");
+            item.className = "item-sampah";
+
+            item.innerHTML = `
+                <div class="item-heading">
+                    <span>Jenis Sampah</span>
+                    <button type="button" class="btn-remove">Hapus</button>
+                </div>
+
+                <div class="item-grid">
+                    <div class="form-group">
+                        <label>Jenis Sampah *</label>
+                        <input type="text" name="jenis_sampah[]" list="pilihanSampah"
+                               placeholder="Pilih atau ketik jenis sampah" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Berat (Kg) *</label>
+                        <input type="number" name="berat[]" class="berat-item"
+                               placeholder="Contoh: 1 atau 0.5" min="0.001"
+                               step="0.001" required>
+                        <small style="color:#82948a;">Masukkan 1 untuk 1 kg, 0.5 untuk setengah kg.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Harga per Kg (Rp) *</label>
+                        <input type="text" name="harga_per_kg[]" class="harga-item"
+                               inputmode="numeric" placeholder="Contoh: 5000" required>
+                    </div>
+                </div>
+
+                <div class="subtotal">
+                    Subtotal: <strong class="subtotal-value">Rp0</strong>
+                </div>
+            `;
+
+            daftarItem.appendChild(item);
+            pasangEvent(item);
+            perbaruiNomor();
+        });
+
+        document.querySelectorAll(".item-sampah").forEach(pasangEvent);
+
+        document.getElementById("searchTransaksi").addEventListener("input", function() {
+            const keyword = this.value.toLowerCase();
+
+            document.querySelectorAll(".transaksi-row").forEach(row => {
+                row.style.display =
+                    row.textContent.toLowerCase().includes(keyword) ? "" : "none";
+            });
+        });
+
+        document.getElementById("formTransaksi").addEventListener("submit", function() {
+            document.querySelectorAll(".harga-item").forEach(input => {
+                input.value = input.value.replace(/\D/g, "");
+            });
+        });
+
+        perbaruiNomor();
+        hitungTotal();
+    </script>
+
+</body>
+</html>
